@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language Signature</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="commands.js"></script>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; color: #222; padding: 12px; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; line-height: 1.4; }
+    button { font: inherit; padding: 6px 14px; border: 1px solid #0f6cbd; background: #0f6cbd;
+             color: #fff; border-radius: 4px; cursor: pointer; }
+    #status { margin-top: 12px; color: #444; }
+  </style>
+</head>
+<body>
+  <h1>Language signature</h1>
+  <p>When you press <b>Send</b>, the add-in adds a Swedish signature to Swedish emails
+     and an English one to everything else. Click below to preview it now.</p>
+  <button id="preview">Insert signature now</button>
+  <div id="status"></div>
+  <script>
+    Office.onReady(() => {
+      document.getElementById("preview").onclick = () => {
+        const status = document.getElementById("status");
+        status.textContent = "Checking…";
+        applySignature((err, r) => {
+          if (err) { status.textContent = "Could not insert signature: " + err.message; return; }
+          const name = r.lang === "sv" ? "Swedish" : "English";
+          status.textContent = `Detected ${name} (Swedish words: ${r.sv}, English words: ${r.en})` +
+            (r.usedQuote ? " — based on the quoted thread, since your text is short." : ".");
+        });
+      };
+    });
+  </script>
+</body>
+</html>
